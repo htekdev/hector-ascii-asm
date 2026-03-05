@@ -1,0 +1,60 @@
+name: Build Assembly
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  assemble:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install NASM
+        run: |
+          choco install nasm -y --no-progress
+          $env:PATH = "C:\Program Files\NASM;$env:PATH"
+          nasm -v
+        shell: pwsh
+
+      - name: Install LLVM
+        run: |
+          choco install llvm -y --no-progress
+          $env:PATH = "C:\Program Files\LLVM\bin;$env:PATH"
+          lld-link --version
+        shell: pwsh
+
+      - name: Assemble hector.asm
+        run: |
+          $env:PATH = "C:\Program Files\NASM;C:\Program Files\LLVM\bin;$env:PATH"
+          nasm -f win64 src/hector.asm -o hector.obj
+          if ($LASTEXITCODE -ne 0) { throw "Assembly failed" }
+          Write-Host "Assembly succeeded"
+        shell: pwsh
+
+      - name: Generate import library
+        run: |
+          $env:PATH = "C:\Program Files\LLVM\bin;$env:PATH"
+          llvm-dlltool -d kernel32.def -l kernel32.lib -m i386:x86-64
+          if ($LASTEXITCODE -ne 0) { throw "Import library generation failed" }
+          Write-Host "Import library created"
+        shell: pwsh
+
+      - name: Link hector.exe
+        run: |
+          $env:PATH = "C:\Program Files\LLVM\bin;$env:PATH"
+          lld-link /subsystem:console /entry:main hector.obj kernel32.lib /out:hector.exe
+          if ($LASTEXITCODE -ne 0) { throw "Linking failed" }
+          $info = Get-Item hector.exe
+          Write-Host "hector.exe created: $($info.Length) bytes"
+        shell: pwsh
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: hector-exe
+          path: hector.exe
+          retention-days: 14

@@ -1,0 +1,17 @@
+# Build artifacts
+*.obj
+*.o
+*.exe
+*.lst
+*.lib
+
+# Tools directory (local downloads)
+tools/*
+!tools/.gitkeep
+
+# Editor files
+*.swp
+*.swo
+*~
+.vs/
+.vscode/

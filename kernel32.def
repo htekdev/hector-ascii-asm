@@ -1,0 +1,11 @@
+LIBRARY kernel32.dll
+EXPORTS
+    GetStdHandle
+    WriteConsoleA
+    SetConsoleCursorPosition
+    SetConsoleTextAttribute
+    FillConsoleOutputCharacterA
+    FillConsoleOutputAttribute
+    Sleep
+    ExitProcess
+    GetConsoleScreenBufferInfo
